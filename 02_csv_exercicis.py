@@ -14,6 +14,14 @@ with TemporaryDirectory() as carpeta:
     # [["sensor", "volts"], ["V1", "3.3"], ["V2", "5.0"]].
     # Una llista buida ha de produir només la capçalera.
     tensions = [("V1", 3.3), ("V2", 5.0)]
+    def desar_tensions(ruta, tensions):
+        with open(ruta, "w", encoding="UTF-8", newline="") as f:
+            escriptor = csv.writer(f)
+            escriptor.writerow(["sensor","volts"])
+            escriptor.writerows(tensions)
+        with open(ruta, "r", encoding="UTF-8") as f:
+            print(list(csv.reader(f)))
+    desar_tensions(ruta, tensions)
 
     # Exercici 2 - Bàsic - Selecció per llindar
     # Implementa sensors_en_alerta(ruta, llindar) amb csv.DictReader.
@@ -26,7 +34,25 @@ with TemporaryDirectory() as carpeta:
         {"sensor": "T2", "valor": 25.0, "unitat": "°C"},
         {"sensor": "T3", "valor": 26.0, "unitat": "°C"},
     ]
+    camps = ["sensor", "valor", "unitat"]
 
+    with open(ruta,"w", encoding="UTF-8", newline="") as f:
+        escriptor = csv.DictWriter(f, fieldnames = camps)
+        escriptor.writeheader()
+        escriptor.writerows(lectures)
+
+    def sensors_en_alerta(ruta, llindar):
+        alertes = []
+        with open(ruta, "r", encoding = "UTF-8", newline="") as f:
+            lector = csv.DictReader(f)
+            for fila in lector:
+                if float(fila["valor"])>=llindar:
+                    alertes.append(fila["sensor"])
+        return alertes
+            
+    print(sensors_en_alerta(ruta, 25.0))
+
+            
     # Exercici 3 - Intermedi - Anada i tornada
     # Implementa desar_lectures(ruta, lectures) i recuperar_lectures(ruta).
     # Fes servir DictWriter/DictReader i la capçalera sensor,valor,unitat.
@@ -37,6 +63,24 @@ with TemporaryDirectory() as carpeta:
         {"sensor": "Sala, nord", "valor": 19.5, "unitat": "°C"},
     ]
 
+    def desar_lectures(ruta, lectures):
+        with open(ruta, "w", encoding="UTF-8", newline="") as f:
+            escriptor = csv.DictWriter(f, fieldnames= camps)
+            escriptor.writeheader()
+            escriptor.writerows(lectures)
+
+    def recuperar_lectures(ruta):
+        resultat = []
+        with open(ruta, "r", encoding = "UTF-8", newline="") as f:
+            lector = csv.DictReader(f)
+            for fila in lector:
+                fila["valor"]=float(fila["valor"])
+                resultat.append(fila)
+        return resultat
+
+    desar_lectures(ruta, lectures_amb_coma)
+    print(f"{recuperar_lectures(ruta)}")
+
     # Exercici 4 - Repte opcional - Capçalera incorrecta
     # Implementa llegir_amb_capcalera_validada(ruta).
     # Exigeix exactament sensor,valor,unitat en aquest ordre.
@@ -46,3 +90,14 @@ with TemporaryDirectory() as carpeta:
     # Entrada "nom,valor\nT1,20\n" genera ValueError.
     # Entrada "sensor,valor,unitat\n" retorna []. Fitxer buit genera ValueError.
     capcalera_incorrecta = "nom,valor\nT1,20\n"
+    def llegir_amb_capcalera_validada(ruta):
+        resultat = []
+        with open(ruta, encoding="UTF-8", newline="") as f:
+            lector = csv.DictReader(f)
+            if lector.fieldnames != ["sensor","valor","unitat"]:
+                raise ValueError("Capçalera error")
+            for fila in lector:
+                fila["valor"]=float(fila["valor"])
+                resultat.append(fila)
+            return resultat
+        
