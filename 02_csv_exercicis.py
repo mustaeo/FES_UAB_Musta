@@ -92,12 +92,21 @@ with TemporaryDirectory() as carpeta:
     capcalera_incorrecta = "nom,valor\nT1,20\n"
     def llegir_amb_capcalera_validada(ruta):
         resultat = []
-        with open(ruta, encoding="UTF-8", newline="") as f:
+        with open(ruta,"r", encoding="UTF-8", newline="") as f:
             lector = csv.DictReader(f)
             if lector.fieldnames != ["sensor","valor","unitat"]:
                 raise ValueError("Capçalera error")
             for fila in lector:
                 fila["valor"]=float(fila["valor"])
                 resultat.append(fila)
-            return resultat
+        return resultat
+
+    with open(ruta,"w", encoding="UTF-8", newline="") as f:
+        f.write(capcalera_incorrecta)
+    try:
+        llegir_amb_capcalera_validada(ruta)
+    except ValueError as error:
+            print(error)
+
+    
         

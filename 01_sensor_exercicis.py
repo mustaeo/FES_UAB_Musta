@@ -1,3 +1,4 @@
+from math import isfinite
 ###
 # EXERCICIS - Classes i objectes
 # Implementa les activitats en aquest fitxer. Treballa amb dades simulades.
@@ -13,7 +14,6 @@
 # T1 °C []
 # H1 % []
 # Cas límit. Dos sensors acabats de crear han de tenir historials independents.
-
 
 # Exercici 2 - Bàsic - Registrar i validar
 # Afegeix registrar(valor). Accepta int i float finits, rebutja bool, textos,
@@ -37,6 +37,37 @@
 # Sortida esperada. 24.0, 22.0, None, None, 0, 0.0 en aquest ordre.
 # Cas límit. Una lectura única té com a mitjana el seu propi valor.
 
+class sensor:
+    def __init__(self, nom, unitat):
+        self.nom = nom
+        self.unitat = unitat
+        self.lectures = []
+    
+    def registrar(self, valor):
+        if isinstance(valor, bool) or not isinstance(valor, (float, int)):
+            raise ValueError("El valor ha de ser un nombre")
+        if isinstance(valor, float) and not isfinite(valor):
+            raise ValueError("el valor ha de ser finit")
+        self.lectures.append(valor)
+
+    def ultima_lectura(self):
+        if not self.lectures:
+            return None
+        return self.lectures[-1]
+
+    def mitjana(self):
+        if not self.lectures:
+            return None
+        return sum(self.lectures)/len(self.lectures)
+
+    def comptar_superiors(self, llindar):
+        num = 0
+        if not self.lectures:
+            return None
+        for valor in self.lectures:
+            if valor > llindar:
+                num += 1
+        return num
 
 # Exercici 4 - Repte opcional - Comptar superacions
 # Afegeix comptar_superiors(llindar) a Sensor.
@@ -47,3 +78,31 @@
 # Amb un sensor buit retorna 0. Mostra els tres recomptes.
 # Sortida esperada. 1, 4, 0 en aquest ordre.
 # Cas límit. Les lectures iguals al llindar no compten com a superacions.
+
+def main():
+    temperatura = sensor("T1", "C")
+    humitat = sensor("H1", "%")
+    print(temperatura.nom)
+    print(temperatura.unitat)
+    print(humitat.nom)
+    print(humitat.unitat)
+
+    temperatura.registrar(20.0)
+    temperatura.registrar(24.0)
+    print(temperatura.lectures)
+    humitat.registrar(55.0)
+    print(humitat.lectures)
+
+    voltaje = sensor("V1", "V")
+    voltaje.registrar(0)
+    print(voltaje.ultima_lectura())
+    print(voltaje.mitjana())
+    print(temperatura.ultima_lectura())
+    print(temperatura.mitjana())
+
+    temperatura.registrar(26.0)
+    temperatura.registrar(30.0)
+    print(temperatura.comptar_superiors(25))
+    
+if __name__ == "__main__":
+    main()
