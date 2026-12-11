@@ -1,9 +1,42 @@
+from math import isfinite
 ###
 # EXERCICIS - Disseny i composició
 # Construeix la classe SistemaMonitoratge progressivament als exercicis 1-3.
 # Reutilitza o copia la classe Sensor del bloc 11 o del material de teoria.
 # Sensor té nom, unitat, registrar(valor) i ultima_lectura().
 ###
+
+class sensor:
+    def __init__(self, nom, unitat):
+        self.nom = nom
+        self.unitat = unitat
+        self.lectures = []
+    
+    def registrar(self, valor):
+        if isinstance(valor, bool) or not isinstance(valor, (float, int)):
+            raise ValueError("El valor ha de ser un nombre")
+        if isinstance(valor, float) and not isfinite(valor):
+            raise ValueError("el valor ha de ser finit")
+        self.lectures.append(valor)
+
+    def ultima_lectura(self):
+        if not self.lectures:
+            return None
+        return self.lectures[-1]
+
+    def mitjana(self):
+        if not self.lectures:
+            return None
+        return sum(self.lectures)/len(self.lectures)
+
+    def comptar_superiors(self, llindar):
+        num = 0
+        if not self.lectures:
+            return None
+        for valor in self.lectures:
+            if valor > llindar:
+                num += 1
+        return num
 
 # Exercici 1 - Bàsic - Organitzar sensors
 # Dissenya SistemaMonitoratge amb un diccionari sensors inicialment buit.
@@ -13,6 +46,16 @@
 # Mostra list(sistema.sensors). Sortida esperada. ['T1', 'H1']
 # Intenta afegir un segon T1, captura ValueError i mostra Nom duplicat.
 # Cas límit. El sistema acabat de crear té zero sensors.
+
+class sistemaMonitoratge():
+    def __init__(self):
+        self.sensors = {}
+
+    def afegir_sensor(self, sensor):
+        if sensor.nom in self.sensors:
+            raise ValueError("ya existe este sensor")
+        self.sensors[sensor.nom] = sensor
+         
 
 
 # Exercici 2 - Bàsic - Delegar el registre
