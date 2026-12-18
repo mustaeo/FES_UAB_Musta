@@ -56,7 +56,14 @@ class sistemaMonitoratge():
             raise ValueError("ya existe este sensor")
         self.sensors[sensor.nom] = sensor
          
-
+def main():
+    sistema = sistemaMonitoratge()
+    sistema.afegir_sensor(sensor("T1","C"))
+    sistema.afegir_sensor(sensor("H1","%"))
+    print(list(sistema.sensors))
+    
+if __name__ == "__main__":
+    main()
 
 # Exercici 2 - Bàsic - Delegar el registre
 # Afegeix registrar(nom, valor), que busca el sensor i crida el seu registrar.
